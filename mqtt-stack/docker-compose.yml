@@ -1,0 +1,26 @@
+name: mqtt-stack
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.0
+    container_name: mosquitto
+    restart: unless-stopped
+    ports:
+      - '1883:1883'
+      - '9001:9001'
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf
+      - mqtt_data:/mosquitto/data
+  mqttx:
+    image: emqx/mqttx-web:latest
+    container_name: mqttx-web
+    restart: unless-stopped
+    ports:
+      - '8088:80'
+    depends_on:
+      - mosquitto
+volumes:
+  mqtt_data:
+networks:
+  default:
+    name: mqtt_net
+    external: true

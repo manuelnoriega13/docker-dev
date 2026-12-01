@@ -1,0 +1,58 @@
+
+name: rabbitmq-dev
+
+services:
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: rabbitmq_dev
+    hostname: rabbitmq-dev
+    restart: unless-stopped
+
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: admin
+      RABBITMQ_DEFAULT_VHOST: /
+
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+
+    networks:
+      - dev_net
+
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  rabbitscout:
+    image: ghcr.io/ralve-org/rabbitscout:latest
+    container_name: rabbitscout_dev
+    restart: unless-stopped
+
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: "15672"
+      RABBITMQ_PROTOCOL: http
+
+    ports:
+      - "127.0.0.1:3000:3000"
+
+    networks:
+      - dev_net
+
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+volumes:
+  rabbitmq_data:
+
+networks:
+  dev_net:
+    external: true
